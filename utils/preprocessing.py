@@ -51,12 +51,13 @@ def create_lifestyle_score(df):
     
     # Simple weighted combination based on correlations
     df['Lifestyle_Score'] = (
-        df['daily_pending_tasks'] * 0.80 + 
-        df['interruptions'] * 0.28 -         # Positive correlation
-        df['sleep_hours'] * 0.30 +          # Negative correlation
-        df['fatigue_level'] * 0.08 +        # Weak positive
-        df['coffee_cups'] * 0.06            # Weak positive
+        df['daily_pending_tasks'] * 0.80 +
+        df['interruptions'] * 0.28 +         
+        df['fatigue_level'] * 0.10 +         
+        df['coffee_cups'] * 0.06   -         
+        df['sleep_hours'] * 0.30          
     )
+    
     
     
     print("Lifestyle Score created")
@@ -71,7 +72,7 @@ def prepare_data(df, target='Stress_Category'):
     df = create_lifestyle_score(df)
     
     # Drop original stress_level and mood_score
-    drop_cols = ['stress_level', 'mood_score']
+    drop_cols = ['stress_level','weather','mood_score']
     df = df.drop(columns=[col for col in drop_cols if col in df.columns])
     
     # Encode categorical variables
