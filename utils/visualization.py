@@ -31,38 +31,3 @@ def plot_correlation_heatmap(df):
     
     return corr
 
-
-def plot_model_comparison(results):
-    """Compare model accuracies"""
-    plt.figure(figsize=(10, 6))
-    models = list(results.keys())
-    scores = list(results.values())
-    
-    plt.bar(models, scores, color=['steelblue', 'coral'])
-    plt.ylabel('Accuracy')
-    plt.title('Model Comparison')
-    plt.ylim(0, 1)
-    
-    for i, v in enumerate(scores):
-        plt.text(i, v + 0.01, f'{v:.4f}', ha='center', fontweight='bold')
-    
-    plt.tight_layout()
-    plt.show()
-
-
-def plot_feature_importance(model, feature_names, top_n=10):
-    """Plot feature importance"""
-    importance_df = pd.DataFrame({
-        'Feature': feature_names,
-        'Importance': model.feature_importances_
-    }).sort_values('Importance', ascending=False).head(top_n)
-    
-    plt.figure(figsize=(10, 6))
-    plt.barh(importance_df['Feature'], importance_df['Importance'])
-    plt.xlabel('Importance')
-    plt.title(f'Top {top_n} Important Features')
-    plt.gca().invert_yaxis()
-    plt.tight_layout()
-    plt.show()
-    
-    return importance_df

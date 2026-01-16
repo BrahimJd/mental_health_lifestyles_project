@@ -5,73 +5,24 @@ from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.model_selection import train_test_split
 
 
-def check_data_quality(df):
-    """Check basic data quality"""
-    print(f"Shape: {df.shape}")
-    print(f"Missing: {df.isnull().sum().sum()}")
-    print(f"Duplicates: {df.duplicated().sum()}")
-    return df
 
+def detect_outliers_iqr(df, column, threshold=1.5):
+    Q1 = df[column].quantile(0.25)
+    Q3 = df[column].quantile(0.75)
+    IQR = Q3 - Q1
+    lower = Q1 - threshold * IQR
+    upper = Q3 + threshold * IQR
+    
+    mask = (df[column] < lower) | (df[column] > upper)
+    outliers = df[mask]
+    
+    return outliers, mask
 
-def create_stress_categories(df):
-    """Convert stress_level to categories (Low/Medium/High)"""
-    df = df.copy()
-    
-    # Check the actual distribution first
-    print("\nStress Level Distribution:")
-    print(f"Min: {df['stress_level'].min()}")
-    print(f"Max: {df['stress_level'].max()}")
-    print(f"Mean: {df['stress_level'].mean():.2f}")
-    
-    # Use percentiles for thresholds
-    low_threshold = df['stress_level'].quantile(0.33)
-    high_threshold = df['stress_level'].quantile(0.67)
-    
-    # Create categories
-    df['Stress_Category'] = pd.cut(
-        df['stress_level'],
-        bins=[-np.inf, low_threshold, high_threshold, np.inf],
-        labels=['Low', 'Medium', 'High']
-    )
-    
-    print("\n Stress categories created:")
-    print(df['Stress_Category'].value_counts().sort_index())
-    print(f"\nThresholds:")
-    print(f"  Low: < {low_threshold:.2f}")
-    print(f"  Medium: {low_threshold:.2f} - {high_threshold:.2f}")
-    print(f"  High: > {high_threshold:.2f}")
-    
-    return df
-
-def create_lifestyle_score(df):
-    """
-    Create Lifestyle Score
-    """
-    df = df.copy()
-    
-    # Simple weighted combination based on correlations
-    df['Lifestyle_Score'] = (
-        df['daily_pending_tasks'] * 0.80 +
-        df['interruptions'] * 0.28 +         
-        df['fatigue_level'] * 0.10 +         
-        df['coffee_cups'] * 0.06   -         
-        df['sleep_hours'] * 0.30          
-    )
-    
-    
-    
-    print("Lifestyle Score created")
-    return df
-
-
-def prepare_data(df, target='Stress_Category'):
-    """Prepare data for modeling"""
-    df = df.copy()
     
     # Create lifestyle score
     df = create_lifestyle_score(df)
     
-    # Drop original stress_level and mood_score
+    # Drop original stress_level and mood_score and weather
     drop_cols = ['stress_level','weather','mood_score']
     df = df.drop(columns=[col for col in drop_cols if col in df.columns])
     
@@ -79,10 +30,10 @@ def prepare_data(df, target='Stress_Category'):
     cat_cols = df.select_dtypes(include=['object']).columns.tolist()
     
     if target in cat_cols:
-        cat_cols.remove(target)
+        cat_cols.remove(target) # Exclude target from features
     
     # One-hot encode
-    df_encoded = pd.get_dummies(df, columns=cat_cols, drop_first=True)
+    df_encoded = pd.get_dummies(df, columns=cat_cols, drop_first=True) 
     
     # Separate X and y
     X = df_encoded.drop(columns=[target])
