@@ -18,7 +18,7 @@ This project analyzes how lifestyle factors like sleep, workload, and exercise c
 ```
 AI Project/
 ├── data/
-│   ├── Stress_Lifestyle_Dataset.csv       # Raw dataset (5,000 records)
+│   ├── Stress_Lifestyle_Dataset.csv       # Raw dataset (2,000 records)
 │   ├── processed/                          # Prepared data for modeling
 │   │   ├── X_train.csv
 │   │   ├── X_test.csv
