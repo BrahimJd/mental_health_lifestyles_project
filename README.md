@@ -60,15 +60,6 @@ scikit-learn
 matplotlib
 seaborn
 jupyter
-xgboost
 ```
 
 Install: `pip install -r requirements.txt`
-
-## Author
-
-[Your Name]
-
-## License
-
-MIT
